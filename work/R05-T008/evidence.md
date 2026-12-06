@@ -107,3 +107,10 @@ Basic linting finished successfully:
 - Required track docs are present
 - Required shared exercise docs are present
 ```
+jq -r '[.exercises.practice[] | select(.difficulty == 4) | {slug, topics}]' config.json
+
+for slug in save-the-cow diamond roman-numerals kindergarten-garden; do
+  echo "=== $slug ==="
+  wc -l "exercises/practice/$slug/.meta/example.sh"
+  grep -c '# @test' "exercises/practice/$slug/"*.bats
+done
