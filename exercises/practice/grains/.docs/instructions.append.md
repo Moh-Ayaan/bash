@@ -69,25 +69,26 @@ echo $(( (1 << 63) + ((1 << 63) - 1) ))
 Learn why fixed-width arithmetic wraps in [Shell Arithmetic][bash-arithmetic] in
 the GNU Bash Manual.
 
-### Hint 5: Understand Signed vs. Unsigned Number Representation
+### Hint 5: Same Bit Pattern, Different Representations
 
-A 64-bit value can hold `2^64` distinct bit patterns. In **signed** two's
-complement representation, the top bit represents the sign, so `1000...0` is
-`-9223372036854775808` and `1111...1` is `-1`. In **unsigned** representation,
-those exact same bit patterns represent `9223372036854775808` and
-`18446744073709551615`.
-
-When working past `2^63 - 1`, you can either interpret the 64-bit result as an
-unsigned integer or delegate the math to an arbitrary-precision calculator such
-as `bc`:
+Bash arithmetic uses fixed-width integers. The same numerical value can
+be represented using different number bases, such as binary (`2#...`)
+or hexadecimal (`16#...`):
 
 ```bash
-echo "2^63" | bc
-# => 9223372036854775808
+echo $(( 2#1010 ))
+# => 10
+
+echo $(( 16#A ))
+# => 10
 ```
 
-See [Bash Builtins][bash-builtins] and [Shell Arithmetic][bash-arithmetic] in
-the GNU Bash Manual for built-in utilities and arithmetic behavior.
+When a 64-bit calculation wraps into negative numbers in `$(( ... ))`, the
+underlying bit pattern is still intact — only its interpretation changes.
+Explore Bash's built-in output formatting options to see how you can display a
+64-bit integer using a different numerical interpretation. See
+[Bash Builtins][bash-builtins] and [Shell Arithmetic][bash-arithmetic] in the
+GNU Bash Manual for details.
 
 [bash-arithmetic]: https://www.gnu.org/software/bash/manual/html_node/Shell-Arithmetic.html
 [bash-builtins]: https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html

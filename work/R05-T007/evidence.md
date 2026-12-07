@@ -18,7 +18,12 @@ All examples in `exercises/practice/grains/.docs/instructions.append.md` were ex
 | Hint 3 (Max signed 64-bit) | `echo $(( (1 << 62) + ((1 << 62) - 1) ))` | `9223372036854775807` |
 | Hint 4 (Square 64 overflow) | `echo $(( 2 ** 63 ))` | `-9223372036854775808` |
 | Hint 4 (Board total overflow) | `echo $(( (1 << 63) + ((1 << 63) - 1) ))` | `-1` |
-| Hint 5 (Arbitrary precision) | `echo "2^63" \| bc` | `9223372036854775808` |
+| Hint 5 (Binary base `2#`) | `echo $(( 2#1010 ))` | `10` |
+| Hint 5 (Hexadecimal base `16#`) | `echo $(( 16#A ))` | `10` |
+
+GNU Bash Manual links verified (`HTTP 200`):
+- `https://www.gnu.org/software/bash/manual/html_node/Shell-Arithmetic.html`
+- `https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html`
 
 ---
 
