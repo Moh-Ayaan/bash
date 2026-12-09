@@ -116,3 +116,40 @@ Basic linting finished successfully:
   ok 12 test_expose_subtle_pattern_bug
   ```
 - **Exit status:** `0` (**PASS** — `12/12` tests passed; no remaining failures).
+
+---
+
+## 6. PR #14 Reviewer Feedback Follow-Up
+- **Updated all 6 `comment` keys in `exercises/practice/hamming/.meta/tests.toml`** to explain each case's specific relationship to `test_no_input` (0 args), `test_invalid_input` (1 arg), and `test_expose_subtle_pattern_bug` (literal pattern-character comparison), while preserving all replacement UUIDs and `reimplements` chains:
+  - `919f8ef0-...` & `8a2d4ed0-...`: covered by `b9228bb1-...` / `dab38838-...` (two non-empty arguments where first/second strand is longer).
+  - `5dce058b-...`, `db92e77e-...`, `38826d4b-...`, `920cd6e3-...`: covered by `b764d47c-...` / `9ab9262f-...` (an explicitly supplied empty first/second strand still counts as a 2-argument call).
+- **`--no-pull` investigation in `bin/generate_tests`:**
+  - `argparser()` (lines 190–203) only defines `--pull` (`action="store_true"`), so pulling is disabled by default (`args.pull` is `False` unless `--pull` is explicitly passed).
+  - `--no-pull` is not defined in `argparser()`, causing `generate_tests: error: unrecognized arguments: --no-pull` (exit `2`).
+  - `/tmp/r05-t001-venv/bin/python3 bin/generate_tests --help` confirms only `[-h] [--pull] [exercises ...]` are supported (exit `0`).
+- **Re-validation after comment updates:**
+  - `/tmp/r05-t001-venv/bin/python3 bin/generate_tests hamming` -> exit `0`
+  - `git diff --exit-code -I '^# generated on' exercises/practice/hamming/hamming.bats` -> exit `0`
+  - `grep -c '^comment = ' exercises/practice/hamming/.meta/tests.toml` -> `6`
+  - `./bin/configlet lint` -> exit `0` (`Basic linting finished successfully`)
+- **Post-feedback official exercise validator (`bin/validate_one_exercise`):**
+  ```bash
+  PATH="/opt/homebrew/opt/grep/libexec/gnubin:/opt/homebrew/bin:$PATH" /opt/homebrew/bin/bash ./bin/validate_one_exercise exercises/practice/hamming
+  ```
+  ```text
+  Processing hamming
+  1..12
+  ok 1 test_empty_strands
+  ok 2 test_single_letter_identical_strands
+  ok 3 test_single_letter_different_strands
+  ok 4 test_long_identical_strands
+  ok 5 test_long_different_strands
+  ok 6 test_disallow_first_strand_longer
+  ok 7 test_disallow_second_strand_longer
+  ok 8 test_disallow_empty_first_strand
+  ok 9 test_disallow_empty_second_strand
+  ok 10 test_no_input
+  ok 11 test_invalid_input
+  ok 12 test_expose_subtle_pattern_bug
+  ```
+  Exit status: `0` (**PASS** — `12/12` passed without skips).
