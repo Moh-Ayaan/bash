@@ -5,10 +5,10 @@ shopt -s extglob
 # gonna use globals
 declare -a rows=()
 declare -a vertices=()
-declare -i width
+declare -i width=0
 
 main() {
-    local -i count=0
+    local -i count=0 i
 
     # read the incoming layout from stdin
     [[ -t 0 ]] || readarray -t rows
@@ -21,23 +21,30 @@ main() {
 
     find_vertices
 
-    local topL topR bottomL bottomR
+    local topL topR bottomL bottomR right_out below_out
     local -i r1 r2 c1 c2
+    local -a right_verts=() below_verts=()
 
     for topL in "${vertices[@]}"; do
-        for topR in $(verts_to_right "$topL"); do
-            for bottomL in $(verts_below "$topL"); do
-                parse_vertex "$bottomL" r1 c1
-                parse_vertex "$topR"    r2 c2
-                bottomR="$r1,$c2"
-                if is_rectangle "$topL" "$bottomR"; then
+        right_verts=()
+        below_verts=()
+        right_out=$(verts_to_right "${topL}")
+        [[ -n ${right_out} ]] && readarray -t right_verts <<< "${right_out}"
+        below_out=$(verts_below "${topL}")
+        [[ -n ${below_out} ]] && readarray -t below_verts <<< "${below_out}"
+        for topR in "${right_verts[@]}"; do
+            for bottomL in "${below_verts[@]}"; do
+                parse_vertex "${bottomL}" r1 c1
+                parse_vertex "${topR}"    r2 c2
+                bottomR="${r1},${c2}"
+                if is_rectangle "${topL}" "${bottomR}"; then
                     ((count++))
                 fi
             done
         done
     done
 
-    echo "$count"
+    echo "${count}"
 }
 
 find_vertices() {
@@ -45,7 +52,7 @@ find_vertices() {
     for ((r=0; r<${#rows[@]}; r++)); do
         for ((c=0; c<width; c++)); do
             if [[ ${rows[r]:c:1} == "+" ]]; then
-                vertices+=( "$r,$c" )
+                vertices+=( "${r},${c}" )
             fi
         done
     done
@@ -61,33 +68,35 @@ parse_vertex() {
 verts_to_right() {
     local vertex=$1
     local -i r c rr cc
-    parse_vertex "$vertex" r c
+    local v
+    parse_vertex "${vertex}" r c
     for v in "${vertices[@]}"; do
-        parse_vertex "$v" rr cc
-        (( r == rr && c < cc )) && echo "$v"
+        parse_vertex "${v}" rr cc
+        (( r == rr && c < cc )) && echo "${v}"
     done
 }
 
 verts_below() {
     local vertex=$1
     local -i r c rr cc
-    parse_vertex "$1" r c
+    local v
+    parse_vertex "${vertex}" r c
     for v in "${vertices[@]}"; do
-        parse_vertex "$v" rr cc
-        (( c == cc && r < rr )) && echo "$v"
+        parse_vertex "${v}" rr cc
+        (( c == cc && r < rr )) && echo "${v}"
     done
 }
 
 is_rectangle() {
     local topL=$1 bottomR=$2
     local -i r1 r2 c1 c2
-    parse_vertex "$topL"    r1 c1
-    parse_vertex "$bottomR" r2 c2
+    parse_vertex "${topL}"    r1 c1
+    parse_vertex "${bottomR}" r2 c2
 
-    horizontal_line "$r1" "$c1" "$c2" &&
-    horizontal_line "$r2" "$c1" "$c2" &&
-    vertical_line   "$c1" "$r1" "$r2" &&
-    vertical_line   "$c2" "$r1" "$r2"
+    horizontal_line "${r1}" "${c1}" "${c2}" &&
+    horizontal_line "${r2}" "${c1}" "${c2}" &&
+    vertical_line   "${c1}" "${r1}" "${r2}" &&
+    vertical_line   "${c2}" "${r1}" "${r2}"
 }
 
 horizontal_line() {
