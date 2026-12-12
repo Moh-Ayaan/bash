@@ -146,7 +146,9 @@ PATH="/opt/homebrew/opt/grep/libexec/gnubin:/opt/homebrew/bin:$PATH" /opt/homebr
 ```bash
 PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:/opt/homebrew/opt/grep/libexec/gnubin:/opt/homebrew/bin:$PATH" /opt/homebrew/bin/bash ./bin/validate_exercises
 ```
-- **Result:** **Exit status `0`** — all **101** exercises (`shopping` through `yacht`) validated and passed (`grep -c '^Processing '` = `101`).
+- **Result:** **Exit status `0`** — all **101** exercises (`shopping` through `yacht`) validated and passed (`processing_count: 101`, `not_ok_count: 0`).
+  - First 5: `Processing shopping`, `Processing acronym`, `Processing affine-cipher`, `Processing all-your-base`, `Processing allergies`
+  - Last 5: `Processing two-fer`, `Processing variable-length-quantity`, `Processing word-count`, `Processing wordy`, `Processing yacht` (`1..29`, `ok 1..29`)
 
 ---
 
@@ -160,7 +162,8 @@ Command:
 
 ---
 
-## 13–14. Conclusion & Recommendation
+## 13–14. Conclusion, Recommendation & Instructor Approval
 
 - **No source-code change is recommended:** Upstream commit `9a76fab` already replaced `git checkout` with `mktemp -d` isolation in `main` (`c4941b3`). Replacing `mktemp -d` isolation with an in-place overwrite-and-restore temp-file approach would be a step backward, and no remaining validator failure was reproduced.
-- **Instructor Acceptance Required:** Because all `bin/validate_one_exercise` requirements were already satisfied in `main` prior to branch `R05-T009`, this submission is **evidence-only** (`work/R05-T009/evidence.md`) and requires instructor review and acceptance.
+- **Instructor Approval:** The instructor explicitly approved an evidence-only PR for `R05-T009`:
+  > "Raise a separate PR with only evidence.md. Don't change the validator. In the PR, mention commit 9a76fab, and include the exact command and output showing all 101 exercises pass."
